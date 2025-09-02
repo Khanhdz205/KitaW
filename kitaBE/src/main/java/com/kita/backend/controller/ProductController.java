@@ -11,7 +11,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/products")
-@CrossOrigin(origins = "http://localhost:3000")
+//@CrossOrigin(origins = "http://localhost:3000")
 public class ProductController {
 
     @Autowired
@@ -31,25 +31,35 @@ public class ProductController {
 
     @PostMapping
     public Product createProduct(@RequestBody Product product) {
-        return productService.createProduct(product);
+        return productService.saveProduct(product);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product product) {
-        try {
-            Product updatedProduct = productService.updateProduct(id, product);
-            return ResponseEntity.ok(updatedProduct);
-        } catch (Exception e) {
+    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product productDetails) {
+        Optional<Product> product = productService.getProductById(id);
+        if (product.isPresent()) {
+            Product existingProduct = product.get();
+            existingProduct.setName(productDetails.getName());
+            existingProduct.setDescription(productDetails.getDescription());
+            existingProduct.setPrice(productDetails.getPrice());
+            existingProduct.setImageUrl(productDetails.getImageUrl());
+            existingProduct.setCategory(productDetails.getCategory());
+            existingProduct.setStockQuantity(productDetails.getStockQuantity());
+            existingProduct.setIsActive(productDetails.getIsActive());
+
+            return ResponseEntity.ok(productService.saveProduct(existingProduct));
+        } else {
             return ResponseEntity.notFound().build();
         }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
-        try {
+    public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
+        Optional<Product> product = productService.getProductById(id);
+        if (product.isPresent()) {
             productService.deleteProduct(id);
             return ResponseEntity.ok().build();
-        } catch (Exception e) {
+        } else {
             return ResponseEntity.notFound().build();
         }
     }

@@ -24,10 +24,10 @@ const ProductCard = ({ product }) => {
           {product.name}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {product.description.length > 100
-            ? `${product.description.substring(0, 100)}...`
-            : product.description}
-        </Typography>
+  {product.description && product.description.length > 100
+    ? `${product.description.substring(0, 100)}...`
+    : product.description}
+</Typography>
         <Box mt={2}>
           <Typography variant="h6" color="primary">
             {new Intl.NumberFormat('vi-VN', {
